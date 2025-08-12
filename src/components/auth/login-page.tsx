@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import {
@@ -38,6 +38,11 @@ export function LoginPage() {
   const router = useRouter();
   const [loginError, setLoginError] = useState<string | null>(null);
   const [signupError, setSignupError] = useState<string | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const handleLogin = async (formData: FormData) => {
     setLoginError(null);
@@ -60,6 +65,14 @@ export function LoginPage() {
       setSignupError((error as Error).message);
     }
   };
+
+  if (!isMounted) {
+    return (
+        <div className="flex min-h-screen flex-col items-center justify-center bg-secondary/50 p-4">
+            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+        </div>
+    );
+  }
 
   return (
      <div className="flex min-h-screen flex-col items-center justify-center bg-secondary/50 p-4">
@@ -93,11 +106,11 @@ export function LoginPage() {
                         )}
                         <div className="space-y-2">
                             <Label htmlFor="email">Email</Label>
-                            <Input id="email" name="email" type="email" placeholder="m@example.com" required suppressHydrationWarning />
+                            <Input id="email" name="email" type="email" placeholder="m@example.com" required />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="password">Password</Label>
-                            <Input id="password" name="password" type="password" required suppressHydrationWarning />
+                            <Input id="password" name="password" type="password" required />
                         </div>
                         </CardContent>
                         <CardFooter>
@@ -122,15 +135,15 @@ export function LoginPage() {
                         )}
                          <div className="space-y-2">
                             <Label htmlFor="businessName">Business Name</Label>
-                            <Input id="businessName" name="businessName" placeholder="My Awesome Store" required suppressHydrationWarning />
+                            <Input id="businessName" name="businessName" placeholder="My Awesome Store" required />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="email-signup">Email</Label>
-                            <Input id="email-signup" name="email" type="email" placeholder="m@example.com" required suppressHydrationWarning />
+                            <Input id="email-signup" name="email" type="email" placeholder="m@example.com" required />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="password-signup">Password</Label>
-                            <Input id="password-signup" name="password" type="password" required suppressHydrationWarning />
+                            <Input id="password-signup" name="password" type="password" required />
                         </div>
                         </CardContent>
                         <CardFooter>
