@@ -64,3 +64,4 @@ SESSION_SECRET="generate-a-random-32-character-string-here"
 ### 4. Restart Your Application
 
 After you've added all the credentials to your `.env` file, you must **restart the development server** for the changes to take effect.
+# storeflex-Demo
