@@ -1274,9 +1274,7 @@ export async function fetchDashboardData() {
         customersSnapshot.forEach(doc => {
             const balance = doc.data().credit_balance || 0;
             if (balance > 0) {
-                totalPayables += balance;
-            } else if (balance < 0) {
-                totalReceivables += Math.abs(balance);
+                totalReceivables += balance;
             }
         });
 
@@ -1688,21 +1686,15 @@ export async function fetchMoneyflowData(): Promise<MoneyflowData> {
 
         customersSnapshot.forEach(doc => {
             const data = doc.data();
+            // A positive balance means the customer owes us money (receivable)
             const balance = data.credit_balance || 0;
             const date = (data.updated_at || data.created_at)?.toDate().toISOString() || new Date().toISOString();
 
             if (balance > 0) {
-                payablesTotal += balance;
-                transactions.push({
-                    id: `customer-payable-${doc.id}`, transactionId: doc.id, type: 'payable', partyName: data.name, partyId: doc.id,
-                    paymentMethod: 'credit', amount: balance,
-                    date,
-                });
-            } else if (balance < 0) {
-                receivablesTotal += Math.abs(balance);
+                receivablesTotal += balance;
                 transactions.push({
                     id: `customer-receivable-${doc.id}`, transactionId: doc.id, type: 'receivable', partyName: data.name, partyId: doc.id,
-                    paymentMethod: 'credit', amount: Math.abs(balance),
+                    paymentMethod: 'credit', amount: balance,
                     date,
                 });
             }
@@ -1710,10 +1702,11 @@ export async function fetchMoneyflowData(): Promise<MoneyflowData> {
 
         suppliersSnapshot.forEach(doc => {
             const data = doc.data();
+            // A positive balance means we owe the supplier money (payable)
             const balance = data.credit_balance || 0;
             const date = (data.updated_at || data.created_at)?.toDate().toISOString() || new Date().toISOString();
 
-            if (balance > 0) { // We owe supplier (payable)
+            if (balance > 0) {
                 payablesTotal += balance;
                 transactions.push({
                     id: `supplier-payable-${doc.id}`, transactionId: doc.id, type: 'payable', partyName: data.name, partyId: doc.id,
@@ -1785,10 +1778,12 @@ export async function settlePayment(transaction: MoneyflowTransaction, status: '
               }
               partyRef = doc(db, partyType, transaction.partyId);
               
-              const incrementValue = transaction.type === 'receivable' ? settlementAmount : -settlementAmount;
+              // If it's a receivable (customer owes us), their balance decreases.
+              // If it's a payable (we owe supplier), their balance decreases.
+              const incrementValue = -settlementAmount;
               t.update(partyRef, { credit_balance: increment(incrementValue) });
 
-              details = `Credit payment of LKR ${settlementAmount.toFixed(2)} ${transaction.type === 'receivable' ? 'from' : 'to'} ${transaction.partyName} settled.`;
+              details = `Credit payment of LKR ${settlementAmount.toFixed(2)} ${transaction.type === 'receivable' ? 'received from' : 'paid to'} ${transaction.partyName} settled.`;
             } else { // Check
               if(transaction.type === 'receivable') {
                   const saleRef = doc(db, 'sales', transaction.transactionId);

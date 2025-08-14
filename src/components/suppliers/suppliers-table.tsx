@@ -143,7 +143,7 @@ export function SuppliersTable({ suppliers, onViewHistory, onSupplierCreated, on
               <TableHead>Supplier ID</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Phone Number</TableHead>
-              <TableHead>Credit Balance</TableHead>
+              <TableHead>Payable Balance</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
               </TableHead>
@@ -155,7 +155,7 @@ export function SuppliersTable({ suppliers, onViewHistory, onSupplierCreated, on
                 <TableCell className="font-mono text-sm">{supplier.id}</TableCell>
                 <TableCell className="font-medium">{supplier.name}</TableCell>
                 <TableCell>{supplier.phone}</TableCell>
-                <TableCell className={cn(supplier.credit_balance > 0 ? "text-green-600 dark:text-green-500" : "text-muted-foreground")}>
+                <TableCell className={cn(supplier.credit_balance > 0 ? "text-destructive" : "text-muted-foreground")}>
                     LKR {(supplier.credit_balance || 0).toFixed(2)}
                 </TableCell>
                 <TableCell>

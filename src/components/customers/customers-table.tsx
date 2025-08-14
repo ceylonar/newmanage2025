@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -151,7 +152,7 @@ export function CustomersTable({ customers, onViewHistory, onCustomerCreated, on
               <TableHead>Customer ID</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Phone Number</TableHead>
-              <TableHead>Credit Balance</TableHead>
+              <TableHead>Receivable Balance</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
               </TableHead>
